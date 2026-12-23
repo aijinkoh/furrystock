@@ -5,21 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>库存管家 V15 - 财务统计版</title>
+    <title>库存管家 V16 - 批量出货 & 银行账本</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root { --safe-area-inset-bottom: env(safe-area-inset-bottom); }
-        body { background-color: #f0f2f5; padding-bottom: calc(80px + var(--safe-area-inset-bottom)); font-size: 14px; -webkit-tap-highlight-color: transparent; }
+        body { background-color: #f0f2f5; padding-bottom: calc(84px + var(--safe-area-inset-bottom)); font-size: 14px; -webkit-tap-highlight-color: transparent; }
         .tab-content { display: none; padding: 12px; }
         .active-tab { display: block; }
-        .card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 15px; }
-        .item-row { background: #fff; padding: 12px; border-left: 5px solid #0d6efd; margin-bottom: 8px; position: relative; border-radius: 8px; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 14px; }
+        .item-row { background: #fff; padding: 10px; border-left: 4px solid #0d6efd; margin-bottom: 8px; position: relative; border-radius: 8px; border: 1px solid #eef0f3; border-left-width: 4px; }
         .sales-row { border-left-color: #198754; }
-        .btn-remove { position: absolute; right: 5px; top: 0px; color: #dc3545; padding: 5px; font-size: 18px; border:none; background:none; z-index: 10; }
-        .nav-fixed-bottom { position: fixed; bottom: 0; width: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-top: 1px solid #eee; display: flex; padding: 10px 0 calc(10px + var(--safe-area-inset-bottom)); z-index: 1001; }
-        .nav-item { text-align: center; color: #888; text-decoration: none; flex: 1; font-size: 11px; }
+        .btn-remove { position: absolute; right: 6px; top: 2px; color: #dc3545; padding: 2px 6px; font-size: 16px; border:none; background:none; z-index: 10; }
+        .nav-fixed-bottom { position: fixed; bottom: 0; width: 100%; background: rgba(255,255,255,0.96); backdrop-filter: blur(10px); border-top: 1px solid #e5e7eb; display: flex; padding: 8px 0 calc(8px + var(--safe-area-inset-bottom)); z-index: 1001; }
+        .nav-item { text-align: center; color: #888; text-decoration: none; flex: 1; font-size: 10px; }
         .nav-item.active { color: #0d6efd; font-weight: bold; }
-        .nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+        .nav-icon { font-size: 18px; display: block; margin-bottom: 2px; }
         .month-group { margin-bottom: 10px; border-radius: 10px; overflow: hidden; border: 1px solid #dee2e6; background: #fff; }
         .month-header { padding: 12px 15px; background: #f8f9fa; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
         .month-header:after { content: '▼'; font-size: 10px; color: #999; }
@@ -28,23 +28,27 @@
         .month-content { display: none; padding: 10px; background: #fdfdfd; }
         .history-card { border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #fff; border: 1px solid #eee; border-left: 4px solid #ddd; }
         th { font-weight: 600; color: #666; background-color: #f8f9fa !important; font-size: 11px; text-align: center; }
-        
-        /* 统计卡片样式 */
-        .summary-box { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 15px; border-radius: 15px; margin-bottom: 15px; }
-        .stat-item { text-align: center; border-right: 1px solid rgba(255,255,255,0.1); }
+        .summary-box { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 15px; border-radius: 15px; margin-bottom: 14px; }
+        .bank-box { background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); color: white; padding: 15px; border-radius: 15px; margin-bottom: 14px; }
+        .stat-item { text-align: center; border-right: 1px solid rgba(255,255,255,0.14); }
         .stat-item:last-child { border-right: none; }
-        .stat-label { font-size: 10px; opacity: 0.8; margin-bottom: 2px; }
+        .stat-label { font-size: 10px; opacity: 0.85; margin-bottom: 2px; }
         .stat-value { font-size: 14px; font-weight: bold; }
         .profit-plus { color: #4ade80; }
-        .profit-minus { color: #f87171; }
+        .profit-minus { color: #fca5a5; }
         .edit-mode-notice { background: #fff3cd; color: #856404; padding: 8px; border-radius: 8px; margin-bottom: 10px; font-size: 12px; display: none; }
+        .batch-order-card { border: 1px solid #cbd5e1; border-radius: 12px; background: #f8fafc; padding: 12px; margin-bottom: 12px; }
+        .ledger-item { background: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #e5e7eb; border-left: 4px solid #64748b; }
+        .ledger-in { border-left-color: #16a34a; }
+        .ledger-out { border-left-color: #dc2626; }
+        .ledger-withdraw { border-left-color: #d97706; }
     </style>
 </head>
 <body>
 
 <nav class="navbar navbar-expand navbar-dark bg-dark sticky-top">
     <div class="container-fluid">
-        <span class="navbar-brand">库存管家 V15</span>
+        <span class="navbar-brand fw-bold">库存管家 V16</span>
         <div class="navbar-nav ms-auto">
             <div class="dropdown">
                 <button class="btn btn-outline-info btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">导出/备份</button>
@@ -52,6 +56,7 @@
                     <li><h6 class="dropdown-header">清单报告</h6></li>
                     <li><a class="dropdown-item" href="#" onclick="exportType('purchase')">导出采购清单</a></li>
                     <li><a class="dropdown-item" href="#" onclick="exportType('sales')">导出销售清单</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="exportType('ledger')">导出银行账本</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li><h6 class="dropdown-header">核心备份</h6></li>
                     <li><a class="dropdown-item fw-bold text-primary" href="#" onclick="exportType('all')">全量数据备份.csv</a></li>
@@ -65,42 +70,73 @@
 
 <!-- 进货录入 -->
 <div id="purchase" class="tab-content active-tab">
-    <div id="pEditNotice" class="edit-mode-notice fw-bold text-center">修改模式 (将覆盖原记录)</div>
+    <div id="pEditNotice" class="edit-mode-notice fw-bold text-center">修改模式（将覆盖原记录，并同步更新关联银行流水）</div>
     <div class="card p-3 shadow-sm">
-        <label class="form-label fw-bold small">采购日期</label><input type="date" class="form-control mb-3" id="pDate">
+        <label class="form-label fw-bold small">采购日期</label>
+        <input type="date" class="form-control mb-3" id="pDate">
         <div id="pItemsContainer"></div>
         <button class="btn btn-outline-primary btn-sm w-100 mb-3" onclick="addPurchaseRow()">+ 添加货品</button>
-        <div class="p-2 bg-light rounded text-center mb-3">
-            <label class="small-label fw-bold">纸袋数量 (RM0.2/个)</label>
-            <input type="number" class="form-control form-control-sm mx-auto text-center" id="pBagCount" value="0" style="max-width: 80px;">
+        <div class="p-2 bg-light rounded text-center mb-2">
+            <label class="small fw-bold d-block mb-1">纸袋数量 (RM0.2/个)</label>
+            <input type="number" class="form-control form-control-sm mx-auto text-center" id="pBagCount" value="0" style="max-width: 100px;">
+        </div>
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="pAutoBank" checked>
+            <label class="form-check-label small" for="pAutoBank">保存时自动记入「银行账本」支出（买货）</label>
         </div>
         <button class="btn btn-primary w-100 py-2" id="btnSaveP" onclick="savePurchase()">保存整笔采购</button>
         <button class="btn btn-secondary w-100 py-2 mt-2" id="btnCancelP" onclick="cancelEdit()" style="display:none">取消修改</button>
     </div>
 </div>
 
-<!-- 出货录入 -->
+<!-- 出货录入（支持批量粘贴订单号） -->
 <div id="sales" class="tab-content">
-    <div id="sEditNotice" class="edit-mode-notice fw-bold text-center">修改模式 (将覆盖原订单)</div>
+    <div id="sEditNotice" class="edit-mode-notice fw-bold text-center">修改模式（将覆盖原订单）</div>
+
     <div class="card p-3 shadow-sm">
-        <div class="row g-2 mb-3">
-            <div class="col-6"><label class="form-label fw-bold small">日期</label><input type="date" class="form-control" id="sDate"></div>
-            <div class="col-6"><label class="form-label fw-bold small">平台</label><select class="form-select" id="sPlatform"><option value="Shopee">Shopee</option><option value="TikTok">TikTok</option><option value="Lazada">Lazada</option><option value="Offline">线下销售</option></select></div>
+        <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label fw-bold small">出货日期</label><input type="date" class="form-control" id="sDate"></div>
+            <div class="col-6"><label class="form-label fw-bold small">默认平台</label>
+                <select class="form-select" id="sPlatform">
+                    <option value="Shopee">Shopee</option>
+                    <option value="TikTok">TikTok</option>
+                    <option value="Lazada">Lazada</option>
+                    <option value="Offline">线下销售</option>
+                </select>
+            </div>
         </div>
-        <input type="text" class="form-control mb-3" id="sOrderId" placeholder="订单 ID / 备注">
-        <div id="sItemsContainer"></div>
-        <button class="btn btn-outline-success btn-sm w-100 mb-3" onclick="addSalesRow()">+ 添加货品</button>
-        <div class="row g-2 mb-2 pt-2 border-top">
-            <div class="col-6"><label class="small-label">整单优惠 (-)</label><input type="number" step="0.01" class="form-control" id="sTotalCoupon" value="0"></div>
-            <div class="col-6"><label class="small-label">手续费 (-)</label><input type="number" step="0.01" class="form-control" id="sTotalFee" value="0"></div>
+
+        <div id="batchPasteBox" class="p-2 bg-light rounded border mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label fw-bold small mb-0">批量粘贴订单号（每行一个）</label>
+                <span class="badge bg-secondary" id="batchCountBadge">0 单</span>
+            </div>
+            <textarea class="form-control form-control-sm mb-2" id="sBulkOrderIds" rows="3" placeholder="例如：&#10;261223ABC1&#10;261223DEF2&#10;261223GHI3"></textarea>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-dark btn-sm flex-grow-1" onclick="generateBatchOrders()">一键生成订单卡片</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="clearBatchPaste()">清空</button>
+            </div>
         </div>
-        <div class="mb-3"><label class="small-label text-success fw-bold">补差价/平台调整 (+)</label><input type="number" step="0.01" class="form-control" id="sAdjustment" value="0"></div>
+
+        <div id="batchOrdersContainer"></div>
+
+        <div id="singleOrderBox">
+            <input type="text" class="form-control mb-3" id="sOrderId" placeholder="订单 ID / 备注">
+            <div id="sItemsContainer"></div>
+            <button class="btn btn-outline-success btn-sm w-100 mb-3" onclick="addSalesRow()">+ 添加货品</button>
+            <div class="row g-2 mb-2 pt-2 border-top">
+                <div class="col-6"><label class="small">整单优惠 (-)</label><input type="number" step="0.01" class="form-control" id="sTotalCoupon" value="0"></div>
+                <div class="col-6"><label class="small">手续费 (-)</label><input type="number" step="0.01" class="form-control" id="sTotalFee" value="0"></div>
+            </div>
+            <div class="mb-3"><label class="small text-success fw-bold">补差价/平台调整 (+)</label><input type="number" step="0.01" class="form-control" id="sAdjustment" value="0"></div>
+        </div>
+
         <button class="btn btn-success w-100 py-2" id="btnSaveS" onclick="saveSales()">确认结单</button>
         <button class="btn btn-secondary w-100 py-2 mt-2" id="btnCancelS" onclick="cancelEdit()" style="display:none">取消修改</button>
     </div>
 </div>
 
-<!-- 记录 -->
+<!-- 历史记录 -->
 <div id="history" class="tab-content">
     <div class="btn-group w-100 mb-3 shadow-sm">
         <input type="radio" class="btn-check" name="histType" id="histP" checked onchange="renderHistory()">
@@ -111,9 +147,62 @@
     <div id="historyList"></div>
 </div>
 
-<!-- 库存 + 财务统计 (新) -->
+<!-- 银行账本 -->
+<div id="ledger" class="tab-content">
+    <div class="bank-box shadow-sm">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small" style="opacity:0.85;">银行账户总览</span>
+            <button class="btn btn-sm btn-light py-0 px-2" onclick="setBankOpening()">设置2025年末余额</button>
+        </div>
+        <div class="row g-0">
+            <div class="col-4 stat-item">
+                <div class="stat-label">2025年末结余</div>
+                <div class="stat-value" id="bankOpeningVal">RM 0.00</div>
+            </div>
+            <div class="col-4 stat-item">
+                <div class="stat-label">累计流入</div>
+                <div class="stat-value profit-plus" id="bankInVal">RM 0.00</div>
+            </div>
+            <div class="col-4 stat-item">
+                <div class="stat-label">当前余额</div>
+                <div class="stat-value" id="bankBalanceVal">RM 0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-3 shadow-sm">
+        <div class="fw-bold small mb-2">新增银行流水（入账 / 买货支出 / 取钱）</div>
+        <div class="row g-2 mb-2">
+            <div class="col-6"><input type="date" class="form-control form-control-sm" id="bDate"></div>
+            <div class="col-6">
+                <select class="form-select form-select-sm" id="bType">
+                    <option value="in">入账 (+)</option>
+                    <option value="out">买货/支出 (-)</option>
+                    <option value="withdraw">取钱 (-)</option>
+                </select>
+            </div>
+        </div>
+        <div class="row g-2 mb-2">
+            <div class="col-5"><input type="number" step="0.01" class="form-control form-control-sm" id="bAmount" placeholder="金额 RM"></div>
+            <div class="col-7"><input type="text" class="form-control form-control-sm" id="bNote" placeholder="用途/说明（如：Shopee回款、取现）"></div>
+        </div>
+        <button class="btn btn-dark btn-sm w-100" onclick="addBankTx()">添加流水</button>
+    </div>
+
+    <div class="d-flex gap-2 mb-2">
+        <select class="form-select form-select-sm" id="bFilterType" onchange="renderLedger()">
+            <option value="all">全部流水</option>
+            <option value="auto_purchase">仅自动买货支出</option>
+            <option value="in">仅入账</option>
+            <option value="out">仅手动支出</option>
+            <option value="withdraw">仅取钱</option>
+        </select>
+    </div>
+    <div id="ledgerList"></div>
+</div>
+
+<!-- 库存 + 财务统计 -->
 <div id="inventory" class="tab-content">
-    <!-- 统计卡片 -->
     <div class="summary-box shadow-sm">
         <div class="text-center mb-2 small" id="summaryTitle" style="opacity: 0.7;">统计概览</div>
         <div class="row g-0">
@@ -148,6 +237,7 @@
     <a href="javascript:void(0)" class="nav-item active" onclick="showTab('purchase', this)"><span class="nav-icon">📦</span>进货</a>
     <a href="javascript:void(0)" class="nav-item" onclick="showTab('sales', this)"><span class="nav-icon">💰</span>出货</a>
     <a href="javascript:void(0)" class="nav-item" onclick="showTab('history', this)"><span class="nav-icon">📜</span>记录</a>
+    <a href="javascript:void(0)" class="nav-item" onclick="showTab('ledger', this)"><span class="nav-icon">🏦</span>账本</a>
     <a href="javascript:void(0)" class="nav-item" onclick="showTab('inventory', this)"><span class="nav-icon">📊</span>库存</a>
 </div>
 
@@ -155,14 +245,42 @@
 <script>
 const products = ["Keychain RM1", "Keychain RM2", "Keychain RM3", "Plush RM1", "Plush RM2", "Plush RM3", "Plush RM5", "Plush RM10", "Plush RM15", "Plush RM20", "Figurine & Toy RM3", "Figurine & Toy RM6", "Figurine & Toy RM10", "Figurine & Toy RM15", "Stationary RM0.6", "Stationary RM1", "Stationary RM2", "Stationary RM3", "Handkechief RM1", "Handkechief RM2", "Handkechief RM3", "Bag RM1", "Bag RM2", "Bag RM3", "Bag RM6", "Others RM3", "Others RM6"];
 
+// 保留原有 V5/V15 存储键，确保老数据无缝读取
 let purchases = JSON.parse(localStorage.getItem('v5_purchases')) || [];
 let sales = JSON.parse(localStorage.getItem('v5_sales')) || [];
 let initialStock = JSON.parse(localStorage.getItem('v5_initialStock')) || {};
+
+// 新增银行账本存储
+let bankSettings = JSON.parse(localStorage.getItem('v16_bankSettings')) || { opening2025: 0 };
+let bankLedger = JSON.parse(localStorage.getItem('v16_bankLedger')) || [];
+
 let editBatchId = null;
+let batchModeActive = false;
 
 function extractPrice(name) {
     const match = name.match(/RM([\d.]+)/);
     return match ? parseFloat(match[1]) : 0;
+}
+
+function escapeCsv(val) {
+    const s = String(val ?? '');
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function parseCsvLine(line) {
+    const res = [];
+    let cur = '', inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+            res.push(cur.trim()); cur = '';
+        } else cur += ch;
+    }
+    res.push(cur.trim());
+    return res;
 }
 
 function showTab(id, el) {
@@ -172,14 +290,18 @@ function showTab(id, el) {
     if(el) el.classList.add('active');
     if(id === 'inventory') renderInventory();
     if(id === 'history') renderHistory();
+    if(id === 'ledger') renderLedger();
 }
 
-// --- 动态行 ---
+// --- 采购行 ---
 function addPurchaseRow(data = null) {
     const id = Date.now() + Math.random();
-    const item = data ? data.item : products[0], price = data ? data.price : extractPrice(item), qty = data ? data.qty : "";
+    const item = data ? data.item : products[0];
+    const price = data ? data.price : extractPrice(item);
+    const qty = data ? data.qty : "";
     document.getElementById('pItemsContainer').insertAdjacentHTML('beforeend', `
-        <div class="item-row card" id="pRow_${id}"><button class="btn btn-remove" onclick="this.parentElement.remove()">✕</button>
+        <div class="item-row card" id="pRow_${id}">
+            <button class="btn btn-remove" onclick="this.parentElement.remove()">✕</button>
             <select class="form-select form-select-sm mb-2 p-item" onchange="this.parentElement.querySelector('.p-price').value = extractPrice(this.value)">
                 ${products.map(p => `<option value="${p}" ${p===item?'selected':''}>${p}</option>`).join('')}
             </select>
@@ -190,11 +312,14 @@ function addPurchaseRow(data = null) {
         </div>`);
 }
 
-function addSalesRow(data = null) {
-    const id = Date.now() + Math.random();
-    const item = data ? data.item : products[0], price = data ? data.unitAmount : extractPrice(item), qty = data ? data.qty : "";
-    document.getElementById('sItemsContainer').insertAdjacentHTML('beforeend', `
-        <div class="item-row sales-row card" id="sRow_${id}"><button class="btn btn-remove" onclick="this.parentElement.remove()">✕</button>
+// --- 单笔出货行 ---
+function buildSalesRowHtml(data = null) {
+    const item = data ? data.item : products[0];
+    const price = data ? (data.unitAmount ?? extractPrice(item)) : extractPrice(item);
+    const qty = data ? data.qty : "";
+    return `
+        <div class="item-row sales-row">
+            <button type="button" class="btn btn-remove" onclick="this.parentElement.remove()">✕</button>
             <select class="form-select form-select-sm mb-2 s-item" onchange="this.parentElement.querySelector('.s-price').value = extractPrice(this.value)">
                 ${products.map(p => `<option value="${p}" ${p===item?'selected':''}>${p}</option>`).join('')}
             </select>
@@ -202,99 +327,416 @@ function addSalesRow(data = null) {
                 <div class="col-6"><div class="input-group input-group-sm"><span class="input-group-text">RM</span><input type="number" step="0.01" class="form-control s-price" value="${price}"></div></div>
                 <div class="col-6"><input type="number" class="form-control form-control-sm s-qty" placeholder="数量" value="${qty}"></div>
             </div>
-        </div>`);
+        </div>`;
 }
 
-// --- 保存/更新 ---
+function addSalesRow(data = null) {
+    document.getElementById('sItemsContainer').insertAdjacentHTML('beforeend', buildSalesRowHtml(data));
+}
+
+// --- 批量粘贴订单号生成卡片 ---
+function parseOrderIds(raw) {
+    const seen = new Set();
+    return raw.split(/\r?\n/).map(s => s.trim()).filter(s => {
+        if (!s || seen.has(s)) return false;
+        seen.add(s);
+        return true;
+    });
+}
+
+function generateBatchOrders() {
+    const ids = parseOrderIds(document.getElementById('sBulkOrderIds').value);
+    document.getElementById('batchCountBadge').innerText = `${ids.length} 单`;
+    if (ids.length === 0) return alert('请先粘贴至少一个订单号');
+
+    batchModeActive = true;
+    document.getElementById('singleOrderBox').style.display = 'none';
+    const container = document.getElementById('batchOrdersContainer');
+    container.innerHTML = '';
+
+    ids.forEach((oid, idx) => {
+        const cardId = `batchOrd_${Date.now()}_${idx}`;
+        container.insertAdjacentHTML('beforeend', `
+            <div class="batch-order-card" data-order-id="${oid.replace(/"/g, '&quot;')}" id="${cardId}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold small text-success">#${idx + 1} 单号：${oid}</span>
+                    <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="document.getElementById('${cardId}').remove()">移除</button>
+                </div>
+                <div class="batch-items">${buildSalesRowHtml()}</div>
+                <button type="button" class="btn btn-sm btn-outline-success w-100 mb-2" onclick="addBatchItem('${cardId}')">+ 该订单加货品</button>
+                <div class="row g-2">
+                    <div class="col-4"><input type="number" step="0.01" class="form-control form-control-sm b-coupon" placeholder="优惠(-)" value="0"></div>
+                    <div class="col-4"><input type="number" step="0.01" class="form-control form-control-sm b-fee" placeholder="手续费(-)" value="0"></div>
+                    <div class="col-4"><input type="number" step="0.01" class="form-control form-control-sm b-adj" placeholder="调整(+)" value="0"></div>
+                </div>
+            </div>`);
+    });
+}
+
+function addBatchItem(cardId) {
+    document.querySelector(`#${cardId} .batch-items`).insertAdjacentHTML('beforeend', buildSalesRowHtml());
+}
+
+function clearBatchPaste() {
+    document.getElementById('sBulkOrderIds').value = '';
+    document.getElementById('batchOrdersContainer').innerHTML = '';
+    document.getElementById('batchCountBadge').innerText = '0 单';
+    batchModeActive = false;
+    document.getElementById('singleOrderBox').style.display = 'block';
+}
+
+// --- 保存采购（含银行账本自动联动） ---
 function savePurchase() {
-    const date = document.getElementById('pDate').value, bId = editBatchId || Date.now(), rows = document.querySelectorAll('#pItemsContainer .item-row'), bag = parseInt(document.getElementById('pBagCount').value) || 0;
-    if(!date || rows.length === 0) return alert('必填');
-    if(editBatchId) purchases = purchases.filter(p => p.batchId != editBatchId);
+    const date = document.getElementById('pDate').value;
+    const bId = editBatchId || Date.now();
+    const rows = document.querySelectorAll('#pItemsContainer .item-row');
+    const bag = parseInt(document.getElementById('pBagCount').value) || 0;
+    const autoBank = document.getElementById('pAutoBank').checked;
+
+    if (!date || rows.length === 0) return alert('请填写日期并添加货品');
+
+    const newRows = [];
+    let totalCost = 0;
     rows.forEach((row, idx) => {
-        const item = row.querySelector('.p-item').value, pr = parseFloat(row.querySelector('.p-price').value)||0, q = parseInt(row.querySelector('.p-qty').value)||0, bCost = (idx === 0) ? (bag * 0.2) : 0;
-        if(q > 0) purchases.push({ batchId: bId, date, item, qty: q, price: pr, cost: (pr * q + bCost).toFixed(2), bagQty: idx === 0 ? bag : 0 });
+        const item = row.querySelector('.p-item').value;
+        const pr = parseFloat(row.querySelector('.p-price').value) || 0;
+        const q = parseInt(row.querySelector('.p-qty').value) || 0;
+        const bCost = (idx === 0) ? (bag * 0.2) : 0;
+        if (q > 0) {
+            const lineCost = pr * q + bCost;
+            totalCost += lineCost;
+            newRows.push({
+                batchId: bId, date, item, qty: q, price: pr,
+                cost: lineCost.toFixed(2), bagQty: idx === 0 ? bag : 0
+            });
+        }
     });
-    localStorage.setItem('v5_purchases', JSON.stringify(purchases)); cancelEdit(); alert('存入成功');
+
+    if (newRows.length === 0) return alert('货品数量需大于 0');
+
+    if (editBatchId) purchases = purchases.filter(p => p.batchId != editBatchId);
+    purchases.push(...newRows);
+    localStorage.setItem('v5_purchases', JSON.stringify(purchases));
+
+    // 同步银行账本自动支出
+    bankLedger = bankLedger.filter(tx => tx.refPurchaseBatchId != bId);
+    if (autoBank && totalCost > 0) {
+        const summary = newRows.map(r => `${r.item}x${r.qty}`).join(', ');
+        bankLedger.push({
+            id: 'auto_p_' + bId,
+            date,
+            type: 'out',
+            source: 'auto_purchase',
+            refPurchaseBatchId: bId,
+            amount: Number(totalCost.toFixed(2)),
+            note: `自动买货：${summary}`
+        });
+        localStorage.setItem('v16_bankLedger', JSON.stringify(bankLedger));
+    }
+
+    cancelEdit();
+    alert(autoBank ? '采购已保存，并已同步写入银行账本支出' : '采购已保存');
 }
 
+// --- 保存出货（兼容单笔与批量） ---
 function saveSales() {
-    const date = document.getElementById('sDate').value, orderId = document.getElementById('sOrderId').value || 'ID-'+Date.now(), bId = editBatchId || Date.now(), plat = document.getElementById('sPlatform').value, cp = parseFloat(document.getElementById('sTotalCoupon').value)||0, fe = parseFloat(document.getElementById('sTotalFee').value)||0, adj = parseFloat(document.getElementById('sAdjustment').value)||0;
+    const date = document.getElementById('sDate').value;
+    const plat = document.getElementById('sPlatform').value;
+    if (!date) return alert('请填写出货日期');
+
+    if (batchModeActive && !editBatchId) {
+        const cards = document.querySelectorAll('#batchOrdersContainer .batch-order-card');
+        if (cards.length === 0) return alert('没有可保存的批量订单卡片');
+
+        let savedCount = 0;
+        cards.forEach((card, idx) => {
+            const orderId = card.dataset.orderId || `BATCH-${Date.now()}-${idx}`;
+            const bId = Date.now() + idx;
+            const cp = parseFloat(card.querySelector('.b-coupon').value) || 0;
+            const fe = parseFloat(card.querySelector('.b-fee').value) || 0;
+            const adj = parseFloat(card.querySelector('.b-adj').value) || 0;
+            const itemRows = card.querySelectorAll('.batch-items .item-row');
+            itemRows.forEach(row => {
+                const item = row.querySelector('.s-item').value;
+                const pr = parseFloat(row.querySelector('.s-price').value) || 0;
+                const q = parseInt(row.querySelector('.s-qty').value) || 0;
+                if (q > 0) {
+                    sales.push({
+                        batchId: bId, date, orderId, platform: plat,
+                        item, qty: q, unitAmount: pr, amount: (pr * q).toFixed(2),
+                        coupon: cp, fee: fe, adjust: adj
+                    });
+                    savedCount++;
+                }
+            });
+        });
+
+        if (savedCount === 0) return alert('请至少为一张订单填写大于 0 的数量');
+        localStorage.setItem('v5_sales', JSON.stringify(sales));
+        cancelEdit();
+        alert(`批量结单成功，共写入 ${savedCount} 条货品明细`);
+        return;
+    }
+
+    const orderId = document.getElementById('sOrderId').value || ('ID-' + Date.now());
+    const bId = editBatchId || Date.now();
+    const cp = parseFloat(document.getElementById('sTotalCoupon').value) || 0;
+    const fe = parseFloat(document.getElementById('sTotalFee').value) || 0;
+    const adj = parseFloat(document.getElementById('sAdjustment').value) || 0;
     const rows = document.querySelectorAll('#sItemsContainer .item-row');
-    if(!date || rows.length === 0) return alert('必填');
-    if(editBatchId) sales = sales.filter(s => s.batchId != editBatchId);
+    if (rows.length === 0) return alert('请添加货品');
+
+    const newRows = [];
     rows.forEach(row => {
-        const item = row.querySelector('.s-item').value, pr = parseFloat(row.querySelector('.s-price').value)||0, q = parseInt(row.querySelector('.s-qty').value)||0;
-        if(q > 0) sales.push({ batchId: bId, date, orderId, platform: plat, item, qty: q, unitAmount: pr, amount: (pr * q).toFixed(2), coupon: cp, fee: fe, adjust: adj });
+        const item = row.querySelector('.s-item').value;
+        const pr = parseFloat(row.querySelector('.s-price').value) || 0;
+        const q = parseInt(row.querySelector('.s-qty').value) || 0;
+        if (q > 0) {
+            newRows.push({
+                batchId: bId, date, orderId, platform: plat,
+                item, qty: q, unitAmount: pr, amount: (pr * q).toFixed(2),
+                coupon: cp, fee: fe, adjust: adj
+            });
+        }
     });
-    localStorage.setItem('v5_sales', JSON.stringify(sales)); cancelEdit(); alert('订单已入账');
+    if (newRows.length === 0) return alert('货品数量需大于 0');
+
+    if (editBatchId) sales = sales.filter(s => s.batchId != editBatchId);
+    sales.push(...newRows);
+    localStorage.setItem('v5_sales', JSON.stringify(sales));
+    cancelEdit();
+    alert('订单已入账');
 }
 
 function cancelEdit() {
-    editBatchId = null; document.querySelectorAll('.edit-mode-notice').forEach(n => n.style.display = "none");
-    document.getElementById('btnSaveP').innerHTML = "保存整笔采购"; document.getElementById('btnSaveS').innerHTML = "确认结单";
-    document.getElementById('btnCancelP').style.display = "none"; document.getElementById('btnCancelS').style.display = "none";
-    document.getElementById('pItemsContainer').innerHTML = ""; document.getElementById('sItemsContainer').innerHTML = "";
-    document.getElementById('pBagCount').value = 0; document.getElementById('sTotalCoupon').value = 0; document.getElementById('sTotalFee').value = 0; document.getElementById('sAdjustment').value = 0;
-    addPurchaseRow(); addSalesRow();
+    editBatchId = null;
+    document.querySelectorAll('.edit-mode-notice').forEach(n => n.style.display = "none");
+    document.getElementById('btnSaveP').innerHTML = "保存整笔采购";
+    document.getElementById('btnSaveS').innerHTML = "确认结单";
+    document.getElementById('btnCancelP').style.display = "none";
+    document.getElementById('btnCancelS').style.display = "none";
+    document.getElementById('pItemsContainer').innerHTML = "";
+    document.getElementById('sItemsContainer').innerHTML = "";
+    document.getElementById('pBagCount').value = 0;
+    document.getElementById('pAutoBank').checked = true;
+    document.getElementById('sOrderId').value = "";
+    document.getElementById('sTotalCoupon').value = 0;
+    document.getElementById('sTotalFee').value = 0;
+    document.getElementById('sAdjustment').value = 0;
+    clearBatchPaste();
+    addPurchaseRow();
+    addSalesRow();
 }
 
 function prepareEdit(bId, type) {
     editBatchId = bId;
-    if(type === 'P') {
-        const bt = purchases.filter(p => p.batchId == bId); showTab('purchase', document.querySelector('[onclick*="purchase"]'));
-        document.getElementById('pDate').value = bt[0].date; document.getElementById('pBagCount').value = bt[0].bagQty;
-        document.getElementById('pItemsContainer').innerHTML = ""; bt.forEach(i => addPurchaseRow(i));
-        document.getElementById('pEditNotice').style.display = "block"; document.getElementById('btnSaveP').innerHTML = "更新修改"; document.getElementById('btnCancelP').style.display = "block";
+    if (type === 'P') {
+        const bt = purchases.filter(p => p.batchId == bId);
+        showTab('purchase', document.querySelector('[onclick*="purchase"]'));
+        document.getElementById('pDate').value = bt[0].date;
+        document.getElementById('pBagCount').value = bt[0].bagQty || 0;
+        document.getElementById('pAutoBank').checked = bankLedger.some(tx => tx.refPurchaseBatchId == bId);
+        document.getElementById('pItemsContainer').innerHTML = "";
+        bt.forEach(i => addPurchaseRow(i));
+        document.getElementById('pEditNotice').style.display = "block";
+        document.getElementById('btnSaveP').innerHTML = "更新修改";
+        document.getElementById('btnCancelP').style.display = "block";
     } else {
-        const bt = sales.filter(s => s.batchId == bId); showTab('sales', document.querySelector('[onclick*="sales"]'));
-        document.getElementById('sDate').value = bt[0].date; document.getElementById('sOrderId').value = bt[0].orderId; document.getElementById('sPlatform').value = bt[0].platform || 'Shopee';
-        document.getElementById('sTotalCoupon').value = bt[0].coupon; document.getElementById('sTotalFee').value = bt[0].fee; document.getElementById('sAdjustment').value = bt[0].adjust;
-        document.getElementById('sItemsContainer').innerHTML = ""; bt.forEach(i => addSalesRow(i));
-        document.getElementById('sEditNotice').style.display = "block"; document.getElementById('btnSaveS').innerHTML = "更新修改"; document.getElementById('btnCancelS').style.display = "block";
+        const bt = sales.filter(s => s.batchId == bId);
+        showTab('sales', document.querySelector('[onclick*="sales"]'));
+        clearBatchPaste();
+        document.getElementById('sDate').value = bt[0].date;
+        document.getElementById('sOrderId').value = bt[0].orderId;
+        document.getElementById('sPlatform').value = bt[0].platform || 'Shopee';
+        document.getElementById('sTotalCoupon').value = bt[0].coupon || 0;
+        document.getElementById('sTotalFee').value = bt[0].fee || 0;
+        document.getElementById('sAdjustment').value = bt[0].adjust || 0;
+        document.getElementById('sItemsContainer').innerHTML = "";
+        bt.forEach(i => {
+            const unit = i.unitAmount ?? (i.qty ? (parseFloat(i.amount) / i.qty) : extractPrice(i.item));
+            addSalesRow({ ...i, unitAmount: Number(unit).toFixed(2) });
+        });
+        document.getElementById('sEditNotice').style.display = "block";
+        document.getElementById('btnSaveS').innerHTML = "更新修改";
+        document.getElementById('btnCancelS').style.display = "block";
     }
-    window.scrollTo(0,0);
+    window.scrollTo(0, 0);
 }
 
-// --- 渲染历史记录 ---
+// --- 历史记录 ---
 function renderHistory() {
-    const list = document.getElementById('historyList'), isP = document.getElementById('histP').checked, data = isP ? purchases : sales, groups = {};
-    list.innerHTML = ''; if(data.length === 0) return list.innerHTML = '<div class="text-center p-5 text-muted">暂无记录</div>';
-    data.forEach(d => { const dt = new Date(d.date), mK = `${dt.getFullYear()}年 ${dt.getMonth()+1}月`; if(!groups[mK]) groups[mK] = {}; if(!groups[mK][d.batchId]) groups[mK][d.batchId] = []; groups[mK][d.batchId].push(d); });
-    Object.keys(groups).sort((a,b) => { const parse = s => { const [y,m] = s.replace('年','').replace('月','').split(' '); return parseInt(y)*12+parseInt(m); }; return parse(b)-parse(a); }).forEach(mK => {
-        const mDiv = document.createElement('div'); mDiv.className = 'month-group'; mDiv.innerHTML = `<div class="month-header" onclick="this.parentElement.classList.toggle('active')">${mK}</div><div class="month-content"></div>`;
-        const cDiv = mDiv.querySelector('.month-content'), bt = groups[mK];
+    const list = document.getElementById('historyList');
+    const isP = document.getElementById('histP').checked;
+    const data = isP ? purchases : sales;
+    const groups = {};
+    list.innerHTML = '';
+    if (data.length === 0) return list.innerHTML = '<div class="text-center p-5 text-muted">暂无记录</div>';
+
+    data.forEach(d => {
+        const dt = new Date(d.date);
+        const mK = `${dt.getFullYear()}年 ${dt.getMonth()+1}月`;
+        if (!groups[mK]) groups[mK] = {};
+        if (!groups[mK][d.batchId]) groups[mK][d.batchId] = [];
+        groups[mK][d.batchId].push(d);
+    });
+
+    Object.keys(groups).sort((a,b) => {
+        const parse = s => { const [y,m] = s.replace('年','').replace('月','').split(' '); return parseInt(y)*12+parseInt(m); };
+        return parse(b)-parse(a);
+    }).forEach(mK => {
+        const mDiv = document.createElement('div');
+        mDiv.className = 'month-group';
+        mDiv.innerHTML = `<div class="month-header" onclick="this.parentElement.classList.toggle('active')">${mK}</div><div class="month-content"></div>`;
+        const cDiv = mDiv.querySelector('.month-content');
+        const bt = groups[mK];
         Object.keys(bt).sort((a,b) => b-a).forEach(id => {
-            const its = bt[id], f = its[0]; let sub = its.reduce((s,i)=>s+parseFloat(isP?i.cost:i.amount), 0), fin = isP?sub:(sub-f.coupon-f.fee+f.adjust);
-            cDiv.innerHTML += `<div class="history-card ${isP?'border-primary':'border-success'} shadow-sm"><div class="d-flex justify-content-between small fw-bold border-bottom mb-2 pb-1"><span>${f.date} ${!isP?`[${f.platform||'Shopee'}]`:''}</span><span class="${isP?'text-primary':'text-success'}">RM ${fin.toFixed(2)}</span></div><div class="small text-muted mb-2">${!isP?`单号:${f.orderId}<br>`:''}${its.map(i=>`· ${i.item} x ${i.qty}`).join('<br>')}</div><div class="d-flex gap-2"><button class="btn btn-sm btn-outline-warning flex-grow-1" onclick="prepareEdit('${id}','${isP?'P':'S'}')">修改</button><button class="btn btn-sm btn-outline-danger flex-grow-1" onclick="deleteBatch('${id}',${isP})">删除</button></div></div>`;
+            const its = bt[id], f = its[0];
+            const sub = its.reduce((s,i)=>s+parseFloat(isP?i.cost:i.amount), 0);
+            const fin = isP ? sub : (sub - (parseFloat(f.coupon)||0) - (parseFloat(f.fee)||0) + (parseFloat(f.adjust)||0));
+            cDiv.innerHTML += `
+                <div class="history-card ${isP?'border-primary':'border-success'} shadow-sm">
+                    <div class="d-flex justify-content-between small fw-bold border-bottom mb-2 pb-1">
+                        <span>${f.date} ${!isP?`[${f.platform||'Shopee'}]`:''}</span>
+                        <span class="${isP?'text-primary':'text-success'}">RM ${fin.toFixed(2)}</span>
+                    </div>
+                    <div class="small text-muted mb-2">${!isP?`单号:${f.orderId}<br>`:''}${its.map(i=>`· ${i.item} x ${i.qty}`).join('<br>')}</div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-warning flex-grow-1" onclick="prepareEdit('${id}','${isP?'P':'S'}')">修改</button>
+                        <button class="btn btn-sm btn-outline-danger flex-grow-1" onclick="deleteBatch('${id}',${isP})">删除</button>
+                    </div>
+                </div>`;
         });
         list.appendChild(mDiv);
     });
 }
 
-function deleteBatch(id, isP) { if(confirm("确定删除？")) { if(isP) purchases = purchases.filter(p=>p.batchId!=id); else sales = sales.filter(s=>s.batchId!=id); localStorage.setItem(isP?'v5_purchases':'v5_sales', JSON.stringify(isP?purchases:sales)); renderHistory(); } }
+function deleteBatch(id, isP) {
+    if (!confirm("确定删除？")) return;
+    if (isP) {
+        purchases = purchases.filter(p => p.batchId != id);
+        localStorage.setItem('v5_purchases', JSON.stringify(purchases));
+        bankLedger = bankLedger.filter(tx => tx.refPurchaseBatchId != id);
+        localStorage.setItem('v16_bankLedger', JSON.stringify(bankLedger));
+    } else {
+        sales = sales.filter(s => s.batchId != id);
+        localStorage.setItem('v5_sales', JSON.stringify(sales));
+    }
+    renderHistory();
+}
 
-// --- 财务与库存核心渲染 ---
+// --- 银行账本 ---
+function setBankOpening() {
+    const cur = bankSettings.opening2025 ?? 0;
+    const input = prompt('请输入 2025 年结束时银行剩余金额 (RM)：', cur);
+    if (input === null) return;
+    const val = parseFloat(input);
+    if (isNaN(val)) return alert('请输入有效数字');
+    bankSettings.opening2025 = val;
+    localStorage.setItem('v16_bankSettings', JSON.stringify(bankSettings));
+    renderLedger();
+}
+
+function addBankTx() {
+    const date = document.getElementById('bDate').value;
+    const type = document.getElementById('bType').value;
+    const amount = parseFloat(document.getElementById('bAmount').value);
+    const note = document.getElementById('bNote').value.trim();
+    if (!date || isNaN(amount) || amount <= 0) return alert('请填写日期和大于 0 的金额');
+
+    bankLedger.push({
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date,
+        type,
+        source: 'manual',
+        amount: Number(amount.toFixed(2)),
+        note: note || (type === 'in' ? '入账' : type === 'withdraw' ? '取钱' : '支出')
+    });
+    localStorage.setItem('v16_bankLedger', JSON.stringify(bankLedger));
+    document.getElementById('bAmount').value = '';
+    document.getElementById('bNote').value = '';
+    renderLedger();
+}
+
+function deleteBankTx(id) {
+    if (!confirm('确定删除这条银行流水？')) return;
+    bankLedger = bankLedger.filter(tx => tx.id !== id);
+    localStorage.setItem('v16_bankLedger', JSON.stringify(bankLedger));
+    renderLedger();
+}
+
+function renderLedger() {
+    const opening = parseFloat(bankSettings.opening2025) || 0;
+    let totalIn = 0, totalOut = 0;
+
+    const sorted = [...bankLedger].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    bankLedger.forEach(tx => {
+        const amt = parseFloat(tx.amount) || 0;
+        if (tx.type === 'in') totalIn += amt;
+        else totalOut += amt;
+    });
+
+    const balance = opening + totalIn - totalOut;
+    document.getElementById('bankOpeningVal').innerText = `RM ${opening.toFixed(2)}`;
+    document.getElementById('bankInVal').innerText = `RM ${totalIn.toFixed(2)}`;
+    document.getElementById('bankBalanceVal').innerText = `RM ${balance.toFixed(2)}`;
+
+    const filter = document.getElementById('bFilterType').value;
+    const filtered = sorted.filter(tx => {
+        if (filter === 'all') return true;
+        if (filter === 'auto_purchase') return tx.source === 'auto_purchase';
+        if (filter === 'out') return tx.type === 'out' && tx.source !== 'auto_purchase';
+        return tx.type === filter;
+    });
+
+    const list = document.getElementById('ledgerList');
+    if (filtered.length === 0) {
+        list.innerHTML = '<div class="text-center p-4 text-muted small">暂无银行流水</div>';
+        return;
+    }
+
+    const labelMap = { in: '入账', out: '支出', withdraw: '取钱' };
+    list.innerHTML = filtered.map(tx => {
+        const isIn = tx.type === 'in';
+        const cls = isIn ? 'ledger-in' : (tx.type === 'withdraw' ? 'ledger-withdraw' : 'ledger-out');
+        const tag = tx.source === 'auto_purchase' ? '<span class="badge bg-primary ms-1">自动买货</span>' : '';
+        return `
+            <div class="ledger-item ${cls}">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="small fw-bold">${tx.date} · ${labelMap[tx.type] || tx.type}${tag}</div>
+                    <div class="fw-bold ${isIn ? 'text-success' : 'text-danger'}">${isIn ? '+' : '-'}RM ${Number(tx.amount).toFixed(2)}</div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                    <span class="small text-muted">${tx.note || ''}</span>
+                    <button class="btn btn-sm btn-link text-danger p-0 text-decoration-none" onclick="deleteBankTx('${tx.id}')">删除</button>
+                </div>
+            </div>`;
+    }).join('');
+}
+
+// --- 财务与库存 ---
 function renderInventory() {
-    const y = parseInt(document.getElementById('filterYear').value), m = document.getElementById('filterMonth').value, tbody = document.getElementById('inventoryTable');
-    tbody.innerHTML = ''; 
-    const start = new Date(y, m==='all'?0:parseInt(m), 1), end = m==='all'?new Date(y+1,0,1):new Date(y,parseInt(m)+1,1);
-    
-    // --- 财务统计逻辑 ---
+    const y = parseInt(document.getElementById('filterYear').value);
+    const m = document.getElementById('filterMonth').value;
+    const tbody = document.getElementById('inventoryTable');
+    tbody.innerHTML = '';
+
+    const start = new Date(y, m==='all'?0:parseInt(m), 1);
+    const end = m==='all'?new Date(y+1,0,1):new Date(y,parseInt(m)+1,1);
+
     document.getElementById('summaryTitle').innerText = `${y}年 ${m === 'all' ? '全年统计' : (parseInt(m) + 1) + '月统计'}`;
-    
-    // 过滤当期采购/销售（按订单计算）
+
     const batchP = {}, batchS = {};
     purchases.forEach(p => { const d = new Date(p.date); if(d >= start && d < end) { if(!batchP[p.batchId]) batchP[p.batchId] = []; batchP[p.batchId].push(p); } });
     sales.forEach(s => { const d = new Date(s.date); if(d >= start && d < end) { if(!batchS[s.batchId]) batchS[s.batchId] = []; batchS[s.batchId].push(s); } });
 
     let totalCost = 0;
     Object.values(batchP).forEach(its => { totalCost += its.reduce((s,i) => s + parseFloat(i.cost), 0); });
-    
+
     let totalRev = 0;
     Object.values(batchS).forEach(its => {
         const f = its[0];
         const subAmount = its.reduce((s,i) => s + parseFloat(i.amount), 0);
-        totalRev += (subAmount - f.coupon - f.fee + f.adjust);
+        totalRev += (subAmount - (parseFloat(f.coupon)||0) - (parseFloat(f.fee)||0) + (parseFloat(f.adjust)||0));
     });
 
     const profit = totalRev - totalCost;
@@ -303,7 +745,6 @@ function renderInventory() {
     document.getElementById('statProfit').innerText = `RM ${profit.toFixed(2)}`;
     document.getElementById('statProfit').className = `stat-value ${profit >= 0 ? 'profit-plus' : 'profit-minus'}`;
 
-    // --- 库存表格逻辑 ---
     products.forEach(name => {
         const hIn = purchases.filter(p=>p.item===name && new Date(p.date)<start).reduce((s,p)=>s+p.qty, 0);
         const hOut = sales.filter(s=>s.item===name && new Date(s.date)<start).reduce((s,s1)=>s+s1.qty, 0);
@@ -314,54 +755,96 @@ function renderInventory() {
     });
 }
 
-function editInitial(name) { const val = prompt(`初始库存 ${name}:`, initialStock[name]||0); if(val!==null) { initialStock[name]=parseInt(val)||0; localStorage.setItem('v5_initialStock', JSON.stringify(initialStock)); renderInventory(); } }
+function editInitial(name) {
+    const val = prompt(`初始库存 ${name}:`, initialStock[name]||0);
+    if(val!==null) { initialStock[name]=parseInt(val)||0; localStorage.setItem('v5_initialStock', JSON.stringify(initialStock)); renderInventory(); }
+}
 
-// --- 备份导出/导入 ---
+// --- 备份导出/导入（兼容旧版 + 银行账本） ---
 function exportType(type) {
     let csv = "\uFEFF";
-    if(type === 'purchase') {
+    if (type === 'purchase') {
         csv += "日期,货品,单价,数量,总计,纸袋数\n";
-        purchases.forEach(p => csv += `${p.date},${p.item},${p.price},${p.qty},${p.cost},${p.bagQty}\n`);
-    } else if(type === 'sales') {
+        purchases.forEach(p => csv += `${[p.date,p.item,p.price,p.qty,p.cost,p.bagQty].map(escapeCsv).join(',')}\n`);
+    } else if (type === 'sales') {
         csv += "日期,平台,单号,货品,数量,单价,小计,优惠,手续费,调整\n";
-        sales.forEach(s => csv += `${s.date},${s.platform||'Shopee'},${s.orderId},${s.item},${s.qty},${s.unitAmount},${s.amount},${s.coupon},${s.fee},${s.adjust}\n`);
+        sales.forEach(s => csv += `${[s.date,s.platform||'Shopee',s.orderId,s.item,s.qty,s.unitAmount??'',s.amount,s.coupon,s.fee,s.adjust].map(escapeCsv).join(',')}\n`);
+    } else if (type === 'ledger') {
+        csv += "日期,类型,来源,金额,说明\n";
+        bankLedger.forEach(tx => csv += `${[tx.date,tx.type,tx.source||'manual',tx.amount,tx.note||''].map(escapeCsv).join(',')}\n`);
     } else {
         csv += "TYPE,F1,F2,F3,F4,F5,F6,F7,BATCHID,ADJUST,PLATFORM\n";
-        Object.keys(initialStock).forEach(k => csv += `INIT,${k},${initialStock[k]},,,,,,,,\n`);
-        purchases.forEach(p => csv += `PURCHASE,${p.date},${p.item},${p.qty},${p.price},${p.cost},${p.bagQty},,${p.batchId},,\n`);
-        sales.forEach(s => csv += `SALE,${s.date},${s.orderId},${s.item},${s.qty},${s.amount},${s.coupon},${s.fee},${s.batchId},${s.adjust},${s.platform}\n`);
+        Object.keys(initialStock).forEach(k => csv += `INIT,${escapeCsv(k)},${initialStock[k]},,,,,,,,\n`);
+        purchases.forEach(p => csv += `PURCHASE,${[p.date,p.item,p.qty,p.price,p.cost,p.bagQty,'',p.batchId,'',''].map(escapeCsv).join(',')}\n`);
+        sales.forEach(s => csv += `SALE,${[s.date,s.orderId,s.item,s.qty,s.amount,s.coupon,s.fee,s.batchId,s.adjust,s.platform].map(escapeCsv).join(',')}\n`);
+        csv += `BANK_INIT,${bankSettings.opening2025 ?? 0},,,,,,,,,\n`;
+        bankLedger.forEach(tx => csv += `BANK_TX,${[tx.date,tx.type,tx.source||'manual',tx.amount,tx.note||'',tx.refPurchaseBatchId||'',tx.id].map(escapeCsv).join(',')}\n`);
     }
-    const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'})); link.download = `备份_${new Date().getTime()}.csv`; link.click();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+    link.download = `库存管家V16_${type}_${new Date().getTime()}.csv`;
+    link.click();
 }
 
 function importData(input) {
     const reader = new FileReader();
     reader.onload = function(e) {
-        const lines = e.target.result.split('\n');
-        if (lines[0].indexOf("TYPE,F1,F2") === -1) return alert("❌ 导入失败！请使用前缀为【全量备份】的 CSV 文件。");
-        if(!confirm("覆盖数据？")) return;
-        const newP = [], newS = [], newI = {};
+        const lines = e.target.result.split(/\r?\n/);
+        if (!lines[0] || lines[0].indexOf("TYPE,F1,F2") === -1) return alert("❌ 导入失败！请使用【全量数据备份.csv】。");
+        if (!confirm("导入将覆盖当前浏览器中的数据，是否继续？")) return;
+
+        const newP = [], newS = [], newI = {}, newBankTx = [];
+        let newOpening = bankSettings.opening2025 ?? 0;
+
         lines.forEach((line, idx) => {
-            if(idx === 0 || !line.trim()) return;
-            const c = line.split(',').map(v => v.trim()); const type = c[0];
-            if(type === 'INIT') newI[c[1]] = parseInt(c[2]) || 0;
-            if(type === 'PURCHASE') newP.push({ date:c[1], item:c[2], qty:parseInt(c[3])||0, price:parseFloat(c[4])||0, cost:c[5], bagQty:parseInt(c[6])||0, batchId:c[8] });
-            if(type === 'SALE') newS.push({ date:c[1], orderId:c[2], item:c[3], qty:parseInt(c[4])||0, amount:c[5], coupon:parseFloat(c[6])||0, fee:parseFloat(c[7])||0, batchId:c[8], adjust:parseFloat(c[9]||0), platform:c[10] });
+            if (idx === 0 || !line.trim()) return;
+            const c = parseCsvLine(line);
+            const type = c[0];
+            if (type === 'INIT') newI[c[1]] = parseInt(c[2]) || 0;
+            if (type === 'PURCHASE') newP.push({ date:c[1], item:c[2], qty:parseInt(c[3])||0, price:parseFloat(c[4])||0, cost:c[5], bagQty:parseInt(c[6])||0, batchId:c[8] });
+            if (type === 'SALE') {
+                const qty = parseInt(c[4]) || 0;
+                const amt = parseFloat(c[5]) || 0;
+                newS.push({ date:c[1], orderId:c[2], item:c[3], qty, unitAmount: qty ? (amt/qty).toFixed(2) : 0, amount:c[5], coupon:parseFloat(c[6])||0, fee:parseFloat(c[7])||0, batchId:c[8], adjust:parseFloat(c[9]||0), platform:c[10] || 'Shopee' });
+            }
+            if (type === 'BANK_INIT') newOpening = parseFloat(c[1]) || 0;
+            if (type === 'BANK_TX') newBankTx.push({ date:c[1], type:c[2]||'out', source:c[3]||'manual', amount:parseFloat(c[4])||0, note:c[5]||'', refPurchaseBatchId:c[6]||undefined, id:c[7]||('imp_'+idx) });
         });
+
         purchases = newP; sales = newS; initialStock = newI;
-        localStorage.setItem('v5_purchases', JSON.stringify(purchases)); localStorage.setItem('v5_sales', JSON.stringify(sales)); localStorage.setItem('v5_initialStock', JSON.stringify(initialStock));
+        bankSettings = { opening2025: newOpening };
+        bankLedger = newBankTx;
+
+        localStorage.setItem('v5_purchases', JSON.stringify(purchases));
+        localStorage.setItem('v5_sales', JSON.stringify(sales));
+        localStorage.setItem('v5_initialStock', JSON.stringify(initialStock));
+        localStorage.setItem('v16_bankSettings', JSON.stringify(bankSettings));
+        localStorage.setItem('v16_bankLedger', JSON.stringify(bankLedger));
         location.reload();
     };
-    if(input.files[0]) reader.readAsText(input.files[0]);
+    if (input.files[0]) reader.readAsText(input.files[0]);
 }
 
 window.onload = function() {
-    const now = new Date(); document.getElementById('pDate').valueAsDate = now; document.getElementById('sDate').valueAsDate = now;
+    const now = new Date();
+    const isoDate = now.toISOString().slice(0, 10);
+    document.getElementById('pDate').value = isoDate;
+    document.getElementById('sDate').value = isoDate;
+    document.getElementById('bDate').value = isoDate;
+
     const ySel = document.getElementById('filterYear'), curY = now.getFullYear();
-    for(let y=2024; y<=curY+5; y++) ySel.options.add(new Option(y+"年", y));
-    ySel.value = curY; const mSel = document.getElementById('filterMonth'); mSel.options.add(new Option("全年统计", "all"));
-    for(let m=0; m<12; m++) mSel.options.add(new Option((m+1)+"月统计", m));
-    mSel.value = now.getMonth(); addPurchaseRow(); addSalesRow(); renderInventory();
+    for (let y = 2024; y <= curY + 5; y++) ySel.options.add(new Option(y + "年", y));
+    ySel.value = curY;
+
+    const mSel = document.getElementById('filterMonth');
+    mSel.options.add(new Option("全年统计", "all"));
+    for (let m = 0; m < 12; m++) mSel.options.add(new Option((m + 1) + "月统计", m));
+    mSel.value = now.getMonth();
+
+    addPurchaseRow();
+    addSalesRow();
+    renderInventory();
+    renderLedger();
 };
 </script>
 </body>
